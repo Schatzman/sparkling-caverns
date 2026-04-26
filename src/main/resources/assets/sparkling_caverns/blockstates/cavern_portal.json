@@ -1,0 +1,6 @@
+{
+	"variants": {
+		"axis=x": { "model": "sparkling_caverns:block/cavern_portal_ew" },
+		"axis=z": { "model": "sparkling_caverns:block/cavern_portal_ns" }
+	}
+}

@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.sparklingcaverns.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "EntityPortalMixin",
+    "ServerPlayerDimensionMixin",
+    "StructureDimensionMixin",
+    "StructureTreasureGeodeAfterMixin",
+    "WorldGenRegionMixin",
+    "ItemEntityMixin"
+  ]
+}
