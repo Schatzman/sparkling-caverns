@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerDimensionMixin {
-    @Inject(method = "findDimensionEntryPoint", at = @At("RETURN"))
+    @Inject(method = "findDimensionEntryPoint", at = @At("RETURN"), cancellable = true)
     private void sc$adjustCavernExit(ServerLevel dest, CallbackInfoReturnable<PortalInfo> cir) {
         PortalInfo info = cir.getReturnValue();
         if (info == null) {

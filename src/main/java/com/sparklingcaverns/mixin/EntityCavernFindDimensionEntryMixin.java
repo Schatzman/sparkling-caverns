@@ -49,7 +49,7 @@ public abstract class EntityCavernFindDimensionEntryMixin {
      */
     @Nullable
     @Overwrite
-    protected PortalInfo findDimensionEntryPoint(ServerLevel serverLevel) {
+    public PortalInfo findDimensionEntryPoint(ServerLevel serverLevel) {
         Entity self = (Entity) (Object) this;
         boolean bl = self.level().dimension() == Level.END && serverLevel.dimension() == Level.OVERWORLD;
         boolean bl2 = serverLevel.dimension() == Level.END;
