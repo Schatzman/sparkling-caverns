@@ -5,7 +5,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
@@ -16,11 +18,15 @@ public final class PortalLanding {
         if (!level.dimension().equals(SparklingCavernsMod.CAVERN)) {
             return pos;
         }
+        int x = Mth.floor(pos.x);
+        int z = Mth.floor(pos.z);
+        // Ensure the destination column is generated before heightmap/footing scans.
+        // Without this, fresh dimensions can report empty heightmaps and strand players in void air.
+        ChunkPos chunkPos = new ChunkPos(x >> 4, z >> 4);
+        level.getChunkSource().getChunk(chunkPos.x, chunkPos.z, ChunkStatus.FULL, true);
         // Must match the lower bound in isDryFooting (min build +1)
         int minFeetY = level.getMinBuildHeight() + 1;
         int maxFeetY = level.getMaxBuildHeight() - 2;
-        int x = Mth.floor(pos.x);
-        int z = Mth.floor(pos.z);
         int startY = Mth.clamp(Mth.floor(pos.y), minFeetY, maxFeetY);
         for (int y = startY; y >= minFeetY; y--) {
             BlockPos feet = new BlockPos(x, y, z);

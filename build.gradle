@@ -18,6 +18,9 @@ processResources {
 }
 tasks.withType(JavaCompile).configureEach { it.options.release = 17 }
 java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
 	withSourcesJar()
 	sourceCompatibility = JavaVersion.VERSION_17
 	targetCompatibility = JavaVersion.VERSION_17
@@ -26,3 +29,11 @@ jar {
 	from("LICENSE") { rename { "${it}_${project.name}" } }
 }
 publishing { publications { create("mavenJava", MavenPublication) { from components.java } } }
+
+// Dev client: use JDK 17 to avoid JVM 21+ quirks (e.g. DistanceManager NPE spam) seen on runClient.
+tasks.named('runClient').configure {
+	javaLauncher = javaToolchains.launcherFor {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
