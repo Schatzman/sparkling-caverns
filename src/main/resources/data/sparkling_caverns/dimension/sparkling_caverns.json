@@ -2,7 +2,7 @@
 	"type": "sparkling_caverns:sparkling_caverns",
 	"generator": {
 		"type": "minecraft:noise",
-		"settings": "minecraft:overworld",
+		"settings": "sparkling_caverns:sparkling_caverns",
 		"biome_source": {
 			"type": "minecraft:multi_noise",
 			"preset": "minecraft:overworld"

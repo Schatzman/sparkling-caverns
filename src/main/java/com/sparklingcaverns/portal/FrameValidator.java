@@ -1,5 +1,6 @@
 package com.sparklingcaverns.portal;
 
+import com.sparklingcaverns.SparklingCavernsMod;
 import com.sparklingcaverns.init.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,7 +32,7 @@ public final class FrameValidator {
     }
 
     private static boolean isFrameOre(BlockState s) {
-        return s.is(Blocks.DEEPSLATE_DIAMOND_ORE);
+        return s.is(SparklingCavernsMod.CAVERN_PORTAL_FRAME);
     }
 
     private static boolean isInnerOk(BlockState s) {

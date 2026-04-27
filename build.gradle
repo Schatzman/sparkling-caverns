@@ -5,7 +5,16 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 repositories { }
-loom { }
+loom {
+	runs {
+		clientDevPortal {
+			inherit client
+			configName = "Minecraft Client (SC Flat Portal)"
+			programArg "--quickPlaySingleplayer"
+			programArg "SC_Flat_Portal"
+		}
+	}
+}
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings loom.officialMojangMappings()
@@ -32,6 +41,12 @@ publishing { publications { create("mavenJava", MavenPublication) { from compone
 
 // Dev client: use JDK 17 to avoid JVM 21+ quirks (e.g. DistanceManager NPE spam) seen on runClient.
 tasks.named('runClient').configure {
+	javaLauncher = javaToolchains.launcherFor {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+tasks.named('runClientDevPortal').configure {
 	javaLauncher = javaToolchains.launcherFor {
 		languageVersion = JavaLanguageVersion.of(17)
 	}
