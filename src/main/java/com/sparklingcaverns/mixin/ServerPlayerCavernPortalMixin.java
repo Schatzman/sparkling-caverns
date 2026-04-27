@@ -14,7 +14,6 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -26,8 +25,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerCavernPortalMixin {
-    @Shadow protected BlockPos portalEntrancePos;
-
     private static final Logger LOGGER = LoggerFactory.getLogger("sparkling_caverns/portal_exit");
 
     @Inject(method = "getExitPortal", at = @At("HEAD"), cancellable = true)
@@ -39,7 +36,7 @@ public abstract class ServerPlayerCavernPortalMixin {
             CallbackInfoReturnable<Optional<BlockUtil.FoundRectangle>> cir
     ) {
         ServerPlayer self = (ServerPlayer) (Object) this;
-        BlockPos entrance = this.portalEntrancePos;
+        BlockPos entrance = ((EntityPortalEntranceAccessor) self).sparkling_caverns$getPortalEntrancePos();
         if (entrance == null) {
             return;
         }
