@@ -18,30 +18,32 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
-import org.spongepowered.asm.mixin.gen.Invoker;
 import org.spongepowered.asm.mixin.Shadow;
 
 import java.util.Optional;
 
 /**
  * Nether portals run this logic only when source or destination is {@link Level#NETHER}.
- * We swap in {@code sparkling_caverns:sparkling_caverns} for the nether level, so vanilla
- * returned {@code null} and never placed a valid {@link PortalInfo}.
+ * Swapping in {@code sparkling_caverns:sparkling_caverns} for the nether level bypassed that branch
+ * ({@code findDimensionEntryPoint} returned null).
+ * <p>
+ * <b>Important:</b> Do not use {@code @Invoker} for {@code getExitPortal}. That always calls
+ * {@link Entity#getExitPortal}, which only searches for an existing portal. {@link net.minecraft.server.level.ServerPlayer}
+ * overrides {@code getExitPortal} to {@code createPortal} when none exists; players must hit that override
+ * or first-time travel yields no portal rectangle / broken placement (void).
  */
 @Mixin(Entity.class)
 public abstract class EntityCavernFindDimensionEntryMixin {
     @Shadow
     protected BlockPos portalEntrancePos;
 
-    @Invoker("getExitPortal")
-    protected abstract Optional<BlockUtil.FoundRectangle> sc$invokeGetExitPortal(
+    @Shadow
+    protected abstract Optional<BlockUtil.FoundRectangle> getExitPortal(
             ServerLevel serverLevel, BlockPos blockPos, boolean bl, WorldBorder worldBorder
     );
 
-    @Invoker("getRelativePortalPosition")
-    protected abstract Vec3 sc$invokeGetRelativePortalPosition(
-            Direction.Axis axis, BlockUtil.FoundRectangle foundRectangle
-    );
+    @Shadow
+    protected abstract Vec3 getRelativePortalPosition(Direction.Axis axis, BlockUtil.FoundRectangle foundRectangle);
 
     /**
      * @author Sparkling Caverns
@@ -65,7 +67,7 @@ public abstract class EntityCavernFindDimensionEntryMixin {
             WorldBorder worldBorder = serverLevel.getWorldBorder();
             double d = DimensionType.getTeleportationScale(self.level().dimensionType(), serverLevel.dimensionType());
             BlockPos blockPos2 = worldBorder.clampToBounds(self.getX() * d, self.getY(), self.getZ() * d);
-            return this.sc$invokeGetExitPortal(serverLevel, blockPos2, bl3, worldBorder)
+            return this.getExitPortal(serverLevel, blockPos2, bl3, worldBorder)
                     .map(
                             foundRectangle -> {
                                 BlockState blockState = self.level().getBlockState(this.portalEntrancePos);
@@ -77,7 +79,7 @@ public abstract class EntityCavernFindDimensionEntryMixin {
                                             this.portalEntrancePos, axis, 21, Direction.Axis.Y, 21,
                                             blockPos -> self.level().getBlockState(blockPos) == blockState
                                     );
-                                    vec3 = this.sc$invokeGetRelativePortalPosition(axis, foundRectangle2);
+                                    vec3 = this.getRelativePortalPosition(axis, foundRectangle2);
                                 } else {
                                     axis = Direction.Axis.X;
                                     vec3 = new Vec3(0.5, 0.0, 0.0);
