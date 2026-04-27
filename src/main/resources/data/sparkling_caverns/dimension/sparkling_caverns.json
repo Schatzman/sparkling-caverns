@@ -4,8 +4,8 @@
 		"type": "minecraft:noise",
 		"settings": "sparkling_caverns:sparkling_caverns",
 		"biome_source": {
-			"type": "minecraft:multi_noise",
-			"preset": "minecraft:overworld"
+			"type": "minecraft:fixed",
+			"biome": "sparkling_caverns:sparkling_depths"
 		}
 	}
 }
