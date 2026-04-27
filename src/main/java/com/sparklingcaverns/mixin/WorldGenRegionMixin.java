@@ -13,16 +13,8 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 /**
  * Cavern dimension palette: replace vanilla "bulk rock" with emerald/diamond ores during worldgen.
  * <p>
- * Design ratios (tunable):
- * <ul>
- *     <li>Stone-tier (Y &gt;= 0): ~88% emerald or diamond ore (even split), ~12% unchanged for vein texture.</li>
- *     <li>Deepslate-tier (Y &lt; 0): ~88% deepslate emerald or diamond ore (even), ~12% unchanged.</li>
- *     <li>Tuff and polished deepslate variants: same rules as surrounding tier by Y.</li>
- *     <li>Rare (~2% of replacements): gold ore paths; deepslate branch can yield ancient debris.</li>
- * </ul>
- * Gravel, calcite, smooth_basalt, amethyst (geode shells) are not remapped.
- * <p>
- * DEEPSLATE_GOLD_ORE: small chance to swap to GOLD_ORE (shallow "leak") for variety.
+ * {@link Blocks#STONE} and {@link Blocks#DEEPSLATE} always become gem ores (50/50 emerald vs diamond;
+ * deepslate ores below {@code Y=0}). Other stone-tier blocks keep tunable vein breaks and rare spice.
  */
 @Mixin(WorldGenRegion.class)
 public abstract class WorldGenRegionMixin {
@@ -53,6 +45,14 @@ public abstract class WorldGenRegionMixin {
         }
         if (isGeodeShell(state)) {
             return state;
+        }
+
+        if (state.is(Blocks.STONE) || state.is(Blocks.DEEPSLATE)) {
+            RandomSource r = wgr.getRandom();
+            boolean deep = pos.getY() < 0;
+            return deep
+                    ? (r.nextBoolean() ? Blocks.DEEPSLATE_EMERALD_ORE.defaultBlockState() : Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState())
+                    : (r.nextBoolean() ? Blocks.EMERALD_ORE.defaultBlockState() : Blocks.DIAMOND_ORE.defaultBlockState());
         }
 
         boolean deep = pos.getY() < 0;
@@ -86,9 +86,8 @@ public abstract class WorldGenRegionMixin {
     }
 
     private static boolean isStoneTier(BlockState state) {
-        return state.is(Blocks.STONE) || state.is(Blocks.COBBLESTONE) || state.is(Blocks.DEEPSLATE)
-                || state.is(Blocks.COBBLED_DEEPSLATE) || state.is(Blocks.ANDESITE) || state.is(Blocks.DIORITE)
-                || state.is(Blocks.GRANITE) || state.is(Blocks.TUFF) || state.is(Blocks.DEEPSLATE_TILES)
-                || state.is(Blocks.DEEPSLATE_BRICKS) || state.is(Blocks.POLISHED_DEEPSLATE);
+        return state.is(Blocks.COBBLESTONE) || state.is(Blocks.COBBLED_DEEPSLATE) || state.is(Blocks.ANDESITE)
+                || state.is(Blocks.DIORITE) || state.is(Blocks.GRANITE) || state.is(Blocks.TUFF)
+                || state.is(Blocks.DEEPSLATE_TILES) || state.is(Blocks.DEEPSLATE_BRICKS) || state.is(Blocks.POLISHED_DEEPSLATE);
     }
 }

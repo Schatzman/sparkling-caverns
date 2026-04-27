@@ -4,8 +4,129 @@
 		"type": "minecraft:noise",
 		"settings": "sparkling_caverns:sparkling_caverns",
 		"biome_source": {
-			"type": "minecraft:fixed",
-			"biome": "sparkling_caverns:sparkling_depths"
+			"type": "minecraft:multi_noise",
+			"biomes": [
+				{
+					"biome": "minecraft:lush_caves",
+					"parameters": {
+						"temperature": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"humidity": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"continentalness": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"erosion": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"depth": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"weirdness": {
+							"min": -1.0,
+							"max": -0.5
+						},
+						"offset": 0.0
+					}
+				},
+				{
+					"biome": "minecraft:dripstone_caves",
+					"parameters": {
+						"temperature": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"humidity": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"continentalness": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"erosion": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"depth": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"weirdness": {
+							"min": -0.5,
+							"max": 0.0
+						},
+						"offset": 0.0
+					}
+				},
+				{
+					"biome": "minecraft:deep_dark",
+					"parameters": {
+						"temperature": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"humidity": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"continentalness": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"erosion": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"depth": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"weirdness": {
+							"min": 0.0,
+							"max": 0.5
+						},
+						"offset": 0.0
+					}
+				},
+				{
+					"biome": "sparkling_caverns:sparkling_depths",
+					"parameters": {
+						"temperature": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"humidity": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"continentalness": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"erosion": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"depth": {
+							"min": -1.0,
+							"max": 1.0
+						},
+						"weirdness": {
+							"min": 0.5,
+							"max": 1.0
+						},
+						"offset": 0.0
+					}
+				}
+			]
 		}
 	}
 }
