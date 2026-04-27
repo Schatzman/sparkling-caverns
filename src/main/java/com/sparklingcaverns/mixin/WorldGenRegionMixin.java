@@ -3,7 +3,6 @@ package com.sparklingcaverns.mixin;
 import com.sparklingcaverns.SparklingCavernsMod;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,6 +20,9 @@ public abstract class WorldGenRegionMixin {
     )
     private BlockState sc$mutOres(BlockState state, BlockPos pos) {
         WorldGenRegion wgr = (WorldGenRegion) (Object) this;
+        if (wgr.getLevel() == null) {
+            return state;
+        }
         if (!wgr.getLevel().dimension().equals(SparklingCavernsMod.CAVERN)) {
             return state;
         }

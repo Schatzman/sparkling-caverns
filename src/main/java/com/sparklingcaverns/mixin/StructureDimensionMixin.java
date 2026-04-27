@@ -34,6 +34,9 @@ public abstract class StructureDimensionMixin {
             cir.setReturnValue(Optional.empty());
             return;
         }
+        if (wgr.getLevel() == null) {
+            return;
+        }
         if (!wgr.getLevel().dimension().equals(SparklingCavernsMod.CAVERN)) {
             cir.setReturnValue(Optional.empty());
         }

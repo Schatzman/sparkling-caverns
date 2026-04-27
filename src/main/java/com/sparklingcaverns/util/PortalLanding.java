@@ -16,26 +16,43 @@ public final class PortalLanding {
         if (!level.dimension().equals(SparklingCavernsMod.CAVERN)) {
             return pos;
         }
-        int minY = level.getMinBuildHeight() + 2;
-        int maxY = level.getMaxBuildHeight() - 2;
+        // Must match the lower bound in isDryFooting (min build +1)
+        int minFeetY = level.getMinBuildHeight() + 1;
+        int maxFeetY = level.getMaxBuildHeight() - 2;
         int x = Mth.floor(pos.x);
         int z = Mth.floor(pos.z);
-        int startY = Mth.clamp(Mth.floor(pos.y), minY, maxY);
-        for (int y = startY; y >= minY; y--) {
+        int startY = Mth.clamp(Mth.floor(pos.y), minFeetY, maxFeetY);
+        for (int y = startY; y >= minFeetY; y--) {
             BlockPos feet = new BlockPos(x, y, z);
             if (isDryFooting(level, feet)) {
                 return new Vec3(pos.x, y + 0.01, pos.z);
             }
         }
-        for (int y = startY + 1; y <= Math.min(startY + SEARCH_VERTICAL, maxY); y++) {
+        for (int y = startY + 1; y <= Math.min(startY + SEARCH_VERTICAL, maxFeetY); y++) {
             BlockPos feet = new BlockPos(x, y, z);
             if (isDryFooting(level, feet)) {
                 return new Vec3(pos.x, y + 0.01, pos.z);
             }
         }
-        int surf = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
-        int safeY = Mth.clamp(surf, minY, maxY);
-        return new Vec3(pos.x, safeY, pos.z);
+        // Full column: vanilla portal can suggest a Y high in the sky when heightmaps
+        // are not filled yet, so we may miss ground when only scanning from startY down.
+        for (int y = maxFeetY; y >= minFeetY; y--) {
+            BlockPos feet = new BlockPos(x, y, z);
+            if (isDryFooting(level, feet)) {
+                return new Vec3(pos.x, y + 0.01, pos.z);
+            }
+        }
+        int mb = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
+        int safeY = Mth.clamp(mb, minFeetY, maxFeetY);
+        if (isDryFooting(level, new BlockPos(x, safeY, z))) {
+            return new Vec3(pos.x, safeY + 0.01, pos.z);
+        }
+        int surf = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+        int safe2 = Mth.clamp(surf, minFeetY, maxFeetY);
+        if (isDryFooting(level, new BlockPos(x, safe2, z))) {
+            return new Vec3(pos.x, safe2 + 0.01, pos.z);
+        }
+        return new Vec3(pos.x, (double) safeY + 0.01, pos.z);
     }
 
     public static void nudgeCavernExit(Entity entity) {
