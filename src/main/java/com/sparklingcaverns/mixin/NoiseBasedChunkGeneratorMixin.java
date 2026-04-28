@@ -14,10 +14,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Solid bedrock roof for the cavern dimension: after liquid carving and again after surface build.
+ * Solid bedrock roof for the cavern dimension: after liquid carving and on every exit from
+ * {@link NoiseBasedChunkGenerator#buildSurface(WorldGenRegion, StructureManager, RandomState, ChunkAccess)}
+ * (including early return for void-terrain debug — TAIL would skip that path).
  */
 @Mixin(NoiseBasedChunkGenerator.class)
 public abstract class NoiseBasedChunkGeneratorMixin {
+
+    private static final String BUILD_SURFACE_WGR = "buildSurface(Lnet/minecraft/server/level/WorldGenRegion;Lnet/minecraft/world/level/StructureManager;Lnet/minecraft/world/level/levelgen/RandomState;Lnet/minecraft/world/level/chunk/ChunkAccess;)V";
 
     @Inject(
             method = "applyCarvers",
@@ -40,11 +44,26 @@ public abstract class NoiseBasedChunkGeneratorMixin {
     }
 
     @Inject(
-            method = "buildSurface",
-            at = @At("TAIL"),
+            method = BUILD_SURFACE_WGR,
+            at = @At(value = "RETURN", ordinal = 0),
             remap = true
     )
-    private void sc$cavernBedrockCapAfterSurface(
+    private void sc$cavernBedrockCapSurfaceReturn0(
+            WorldGenRegion region,
+            StructureManager structureManager,
+            RandomState randomState,
+            ChunkAccess chunk,
+            CallbackInfo ci
+    ) {
+        CavernBedrockCap.fillTop(region, chunk);
+    }
+
+    @Inject(
+            method = BUILD_SURFACE_WGR,
+            at = @At(value = "RETURN", ordinal = 1),
+            remap = true
+    )
+    private void sc$cavernBedrockCapSurfaceReturn1(
             WorldGenRegion region,
             StructureManager structureManager,
             RandomState randomState,

@@ -112,6 +112,9 @@ public abstract class StructureTreasureGeodeAfterMixin {
                         continue;
                     }
                     BlockPos p = new BlockPos(x, y, z);
+                    if (!level.ensureCanWrite(p)) {
+                        continue;
+                    }
                     BlockState cur = level.getBlockState(p);
                     if (sc$preserveForShell(level, p, cur)) {
                         continue;

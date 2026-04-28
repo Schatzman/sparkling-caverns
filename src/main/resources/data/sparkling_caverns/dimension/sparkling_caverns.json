@@ -7,7 +7,7 @@
 			"type": "minecraft:multi_noise",
 			"biomes": [
 				{
-					"biome": "minecraft:lush_caves",
+					"biome": "sparkling_caverns:cavern_lush_caves",
 					"parameters": {
 						"temperature": {
 							"min": -1.0,
@@ -37,7 +37,7 @@
 					}
 				},
 				{
-					"biome": "minecraft:dripstone_caves",
+					"biome": "sparkling_caverns:cavern_dripstone_caves",
 					"parameters": {
 						"temperature": {
 							"min": -1.0,
@@ -67,7 +67,7 @@
 					}
 				},
 				{
-					"biome": "minecraft:deep_dark",
+					"biome": "sparkling_caverns:cavern_deep_dark",
 					"parameters": {
 						"temperature": {
 							"min": -1.0,
