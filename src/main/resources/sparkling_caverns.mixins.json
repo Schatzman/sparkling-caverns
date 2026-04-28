@@ -4,6 +4,7 @@
   "package": "com.sparklingcaverns.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "ChunkAccessHeightAccessor",
     "ChunkAccessOreMixin",
     "EntityPortalEntranceAccessor",
     "EntityPortalMixin",
@@ -15,5 +16,8 @@
     "StructureTreasureGeodeAfterMixin",
     "WorldGenRegionMixin",
     "ItemEntityMixin"
+  ],
+  "client": [
+    "CavernDimensionEffectsForTypeMixin"
   ]
 }

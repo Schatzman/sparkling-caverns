@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -35,11 +36,12 @@ public abstract class ChunkAccessOreMixin {
             return state;
         }
         Level levelFromChunk = self instanceof LevelChunk ? ((LevelChunkLevelAccessor) (Object) self).sparkling$getLevel() : null;
-        ResourceKey<Level> dimKey = CavernOreMutator.resolveDimensionKey(self, levelFromChunk);
+        LevelHeightAccessor root = ((ChunkAccessHeightAccessor) (Object) self).sparkling$getLevelHeightAccessor();
+        ResourceKey<Level> dimKey = CavernOreMutator.resolveDimensionKey(root, levelFromChunk);
         if (dimKey == null || !dimKey.equals(SparklingCavernsMod.CAVERN)) {
             return state;
         }
-        long salt = CavernOreMutator.heightAccessorSeed(self) ^ self.getPos().toLong() ^ pos.asLong();
+        long salt = CavernOreMutator.heightAccessorSeed(root) ^ self.getPos().toLong() ^ pos.asLong();
         RandomSource rand = RandomSource.create(salt);
         return CavernOreMutator.mutateChunkGen(state, pos, rand);
     }

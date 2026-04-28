@@ -7,9 +7,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkAccess;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -92,28 +92,26 @@ public final class CavernOreMutator {
                 || state.is(Blocks.DEEPSLATE_TILES) || state.is(Blocks.DEEPSLATE_BRICKS) || state.is(Blocks.POLISHED_DEEPSLATE);
     }
 
-    /** @return seed for deterministic chunk-gen RNG when {@link WorldGenRegion#getRandom()} is unavailable */
-    public static long heightAccessorSeed(ChunkAccess chunk) {
-        var ha = chunk.getHeightAccessorForGeneration();
-        if (ha instanceof WorldGenRegion wgr) {
+    /** Seed for chunk-gen RNG when {@link WorldGenRegion#getRandom()} is not in use. */
+    public static long heightAccessorSeed(LevelHeightAccessor root) {
+        if (root instanceof WorldGenRegion wgr) {
             return wgr.getSeed();
         }
-        if (ha instanceof ServerLevel sl) {
+        if (root instanceof ServerLevel sl) {
             return sl.getSeed();
         }
         return 0L;
     }
 
     @Nullable
-    public static ResourceKey<Level> resolveDimensionKey(ChunkAccess chunk, Level levelFromChunk) {
+    public static ResourceKey<Level> resolveDimensionKey(LevelHeightAccessor root, @Nullable Level levelFromChunk) {
         if (levelFromChunk instanceof ServerLevel sl) {
             return sl.dimension();
         }
-        var ha = chunk.getHeightAccessorForGeneration();
-        if (ha instanceof WorldGenRegion wgr && wgr.getLevel() != null) {
+        if (root instanceof WorldGenRegion wgr && wgr.getLevel() != null) {
             return wgr.getLevel().dimension();
         }
-        if (ha instanceof ServerLevel sl) {
+        if (root instanceof ServerLevel sl) {
             return sl.dimension();
         }
         return null;
