@@ -2,6 +2,7 @@ package com.sparklingcaverns.mixin;
 
 import com.sparklingcaverns.SparklingCavernsMod;
 import com.sparklingcaverns.worldgen.CavernOreMutator;
+import com.sparklingcaverns.worldgen.CavernWorldGenContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
@@ -17,9 +18,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * Catches {@link ChunkAccess#setBlockState} paths that skip {@link net.minecraft.server.level.WorldGenRegion#setBlock}
- * (e.g. noise fills on {@link ProtoChunk}). Does not run on fully-generated {@link LevelChunk} chunks so normal
- * block updates stay vanilla.
+ * Catches {@link ChunkAccess#setBlockState} paths (noise, ImposterProtoChunk forwarding to full LevelChunks).
+ * Skips gameplay updates on FULL chunks unless we are inside {@link net.minecraft.server.level.WorldGenRegion#setBlock}.
  */
 @Mixin({ProtoChunk.class, LevelChunk.class})
 public abstract class ChunkAccessOreMixin {
@@ -32,7 +32,8 @@ public abstract class ChunkAccessOreMixin {
     )
     private BlockState sc$mutOresChunk(BlockState state, BlockPos pos) {
         ChunkAccess self = (ChunkAccess) (Object) this;
-        if (self instanceof LevelChunk && self.getStatus().isOrAfter(ChunkStatus.FULL)) {
+        if (self instanceof LevelChunk && self.getStatus().isOrAfter(ChunkStatus.FULL)
+                && !CavernWorldGenContext.inWorldGenRegionSetBlock()) {
             return state;
         }
         Level levelFromChunk = self instanceof LevelChunk ? ((LevelChunkLevelAccessor) (Object) self).sparkling$getLevel() : null;
