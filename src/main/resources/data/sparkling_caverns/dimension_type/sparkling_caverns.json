@@ -1,8 +1,8 @@
 {
-	"ambient_light": 0.05,
+	"ambient_light": 0.03,
 	"bed_works": true,
 	"coordinate_scale": 1.0,
-	"effects": "minecraft:overworld",
+	"effects": "sparkling_caverns:cavern",
 	"has_ceiling": false,
 	"has_raids": true,
 	"has_skylight": true,

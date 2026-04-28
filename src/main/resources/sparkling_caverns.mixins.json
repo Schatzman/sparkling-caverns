@@ -4,9 +4,11 @@
   "package": "com.sparklingcaverns.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "ChunkAccessOreMixin",
     "EntityPortalEntranceAccessor",
     "EntityPortalMixin",
     "EntityCavernFindDimensionEntryMixin",
+    "LevelChunkLevelAccessor",
     "ServerPlayerDimensionMixin",
     "ServerPlayerCavernPortalMixin",
     "StructureDimensionMixin",

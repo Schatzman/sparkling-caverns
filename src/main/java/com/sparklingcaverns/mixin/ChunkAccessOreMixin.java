@@ -1,0 +1,46 @@
+package com.sparklingcaverns.mixin;
+
+import com.sparklingcaverns.SparklingCavernsMod;
+import com.sparklingcaverns.worldgen.CavernOreMutator;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.ProtoChunk;
+import net.minecraft.world.level.block.state.BlockState;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+
+/**
+ * Catches {@link ChunkAccess#setBlockState} paths that skip {@link net.minecraft.server.level.WorldGenRegion#setBlock}
+ * (e.g. noise fills on {@link ProtoChunk}). Does not run on fully-generated {@link LevelChunk} chunks so normal
+ * block updates stay vanilla.
+ */
+@Mixin({ProtoChunk.class, LevelChunk.class})
+public abstract class ChunkAccessOreMixin {
+
+    @ModifyVariable(
+            method = "setBlockState",
+            at = @At("HEAD"),
+            argsOnly = true,
+            ordinal = 1
+    )
+    private BlockState sc$mutOresChunk(BlockState state, BlockPos pos) {
+        ChunkAccess self = (ChunkAccess) (Object) this;
+        if (self instanceof LevelChunk && self.getStatus().isOrAfter(ChunkStatus.FULL)) {
+            return state;
+        }
+        Level levelFromChunk = self instanceof LevelChunk ? ((LevelChunkLevelAccessor) (Object) self).sparkling$getLevel() : null;
+        ResourceKey<Level> dimKey = CavernOreMutator.resolveDimensionKey(self, levelFromChunk);
+        if (dimKey == null || !dimKey.equals(SparklingCavernsMod.CAVERN)) {
+            return state;
+        }
+        long salt = CavernOreMutator.heightAccessorSeed(self) ^ self.getPos().toLong() ^ pos.asLong();
+        RandomSource rand = RandomSource.create(salt);
+        return CavernOreMutator.mutateChunkGen(state, pos, rand);
+    }
+}
