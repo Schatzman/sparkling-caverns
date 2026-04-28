@@ -32,9 +32,9 @@ import java.util.Set;
 public abstract class StructureTreasureGeodeAfterMixin {
     @Unique
     private static final ResourceLocation SC$EndCityTreasure = new ResourceLocation("minecraft", "chests/end_city_treasure");
-    /** Padding beyond structure BB for the outer basalt shell. */
+    /** Outer sphere radius for the treasure geode rim (blocks). */
     @Unique
-    private static final int SC$SHELL_PAD = 8;
+    private static final int SC$SHELL_RADIUS = 50;
 
     @Inject(
         method = "afterPlace",
@@ -86,8 +86,7 @@ public abstract class StructureTreasureGeodeAfterMixin {
     }
 
     /**
-     * Hollow ellipsoid shell (basalt → calcite → precious) so treasure geodes read clearly as geodes even if the
-     * template is buried or clipped.
+     * Thin spherical shell of emerald/diamond blocks: fixed radius, thickness 1–3 blocks.
      */
     @Unique
     private static void sc$placeGeodeShell(WorldGenLevel level, BoundingBox box, RandomSource random) {
@@ -95,28 +94,21 @@ public abstract class StructureTreasureGeodeAfterMixin {
         double cx = center.getX() + 0.5;
         double cy = center.getY() + 0.5;
         double cz = center.getZ() + 0.5;
-        double rx = box.getXSpan() * 0.5 + SC$SHELL_PAD;
-        double ry = box.getYSpan() * 0.5 + SC$SHELL_PAD + 2.0;
-        double rz = box.getZSpan() * 0.5 + SC$SHELL_PAD;
+        int r = SC$SHELL_RADIUS;
+        int t = 1 + random.nextInt(3);
+        double inner = r - t;
 
-        int minX = box.minX() - SC$SHELL_PAD;
-        int maxX = box.maxX() + SC$SHELL_PAD;
-        int minY = box.minY() - SC$SHELL_PAD;
-        int maxY = box.maxY() + SC$SHELL_PAD;
-        int minZ = box.minZ() - SC$SHELL_PAD;
-        int maxZ = box.maxZ() + SC$SHELL_PAD;
-
-        for (int x = minX; x <= maxX; x++) {
-            for (int y = minY; y <= maxY; y++) {
-                for (int z = minZ; z <= maxZ; z++) {
-                    double dx = (x - cx) / rx;
-                    double dy = (y - cy) / ry;
-                    double dz = (z - cz) / rz;
-                    double nd = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                    if (nd < 0.58) {
-                        continue;
-                    }
-                    if (nd > 1.02) {
+        int cx0 = center.getX();
+        int cy0 = center.getY();
+        int cz0 = center.getZ();
+        for (int x = cx0 - r; x <= cx0 + r; x++) {
+            for (int y = cy0 - r; y <= cy0 + r; y++) {
+                for (int z = cz0 - r; z <= cz0 + r; z++) {
+                    double px = x + 0.5 - cx;
+                    double py = y + 0.5 - cy;
+                    double pz = z + 0.5 - cz;
+                    double d = Math.sqrt(px * px + py * py + pz * pz);
+                    if (d <= inner || d > r) {
                         continue;
                     }
                     BlockPos p = new BlockPos(x, y, z);
@@ -124,20 +116,9 @@ public abstract class StructureTreasureGeodeAfterMixin {
                     if (sc$preserveForShell(level, p, cur)) {
                         continue;
                     }
-                    BlockState place;
-                    if (nd < 0.72) {
-                        if (random.nextFloat() < 0.12F) {
-                            place = Blocks.BUDDING_AMETHYST.defaultBlockState();
-                        } else {
-                            place = random.nextBoolean()
-                                    ? Blocks.EMERALD_BLOCK.defaultBlockState()
-                                    : Blocks.DIAMOND_BLOCK.defaultBlockState();
-                        }
-                    } else if (nd < 0.86) {
-                        place = Blocks.CALCITE.defaultBlockState();
-                    } else {
-                        place = Blocks.SMOOTH_BASALT.defaultBlockState();
-                    }
+                    BlockState place = random.nextBoolean()
+                            ? Blocks.EMERALD_BLOCK.defaultBlockState()
+                            : Blocks.DIAMOND_BLOCK.defaultBlockState();
                     level.setBlock(p, place, 3);
                 }
             }
@@ -161,10 +142,6 @@ public abstract class StructureTreasureGeodeAfterMixin {
         return false;
     }
 
-    /**
-     * When every shuffled floor candidate is used by loot chests, place the ender chest above a loot chest
-     * (if air) or on any remaining valid floor in the box.
-     */
     @Unique
     private static BlockPos sc$seekEnderFallback(
         WorldGenLevel level,
