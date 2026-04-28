@@ -60,28 +60,27 @@ public abstract class StructureTreasureGeodeAfterMixin {
             return;
         }
         List<BlockPos> candidates = sc$collectFloorSpots(level, box);
-        if (candidates.isEmpty()) {
-            return;
-        }
-        sc$shuffle(candidates, random);
-        int wantChests = 1 + random.nextInt(3);
-        int nChests = Math.min(wantChests, candidates.size());
-        List<BlockPos> lootChests = new ArrayList<>(nChests);
-        for (int i = 0; i < nChests; i++) {
-            BlockPos p = candidates.get(i);
-            level.setBlock(p, Blocks.CHEST.defaultBlockState(), 3);
-            RandomizableContainerBlockEntity.setLootTable(level, random, p, SC$EndCityTreasure);
-            lootChests.add(p);
-        }
-        Set<BlockPos> lootSet = new HashSet<>(lootChests);
-        BlockPos enderPos;
-        if (candidates.size() > nChests) {
-            enderPos = candidates.get(nChests);
-        } else {
-            enderPos = sc$seekEnderFallback(level, box, lootSet, random);
-        }
-        if (enderPos != null) {
-            level.setBlock(enderPos, Blocks.ENDER_CHEST.defaultBlockState(), 3);
+        if (!candidates.isEmpty()) {
+            sc$shuffle(candidates, random);
+            int wantChests = 1 + random.nextInt(3);
+            int nChests = Math.min(wantChests, candidates.size());
+            List<BlockPos> lootChests = new ArrayList<>(nChests);
+            for (int i = 0; i < nChests; i++) {
+                BlockPos p = candidates.get(i);
+                level.setBlock(p, Blocks.CHEST.defaultBlockState(), 3);
+                RandomizableContainerBlockEntity.setLootTable(level, random, p, SC$EndCityTreasure);
+                lootChests.add(p);
+            }
+            Set<BlockPos> lootSet = new HashSet<>(lootChests);
+            BlockPos enderPos;
+            if (candidates.size() > nChests) {
+                enderPos = candidates.get(nChests);
+            } else {
+                enderPos = sc$seekEnderFallback(level, box, lootSet, random);
+            }
+            if (enderPos != null) {
+                level.setBlock(enderPos, Blocks.ENDER_CHEST.defaultBlockState(), 3);
+            }
         }
         sc$placeGeodeShell(level, box, random);
     }
