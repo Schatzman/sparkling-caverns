@@ -86,7 +86,8 @@ public abstract class StructureTreasureGeodeAfterMixin {
     }
 
     /**
-     * Thin spherical shell of emerald/diamond blocks: fixed radius, thickness 1–3 blocks.
+     * Hollow shell of emerald/diamond blocks inside the structure {@link BoundingBox}, with radius capped so the
+     * sphere lies mostly in writable/gen-loaded volume (avoids Swiss-cheese from {@code ensureCanWrite} on a huge R).
      */
     @Unique
     private static void sc$placeGeodeShell(WorldGenLevel level, BoundingBox box, RandomSource random) {
@@ -94,16 +95,24 @@ public abstract class StructureTreasureGeodeAfterMixin {
         double cx = center.getX() + 0.5;
         double cy = center.getY() + 0.5;
         double cz = center.getZ() + 0.5;
-        int r = SC$SHELL_RADIUS;
+        int hx = (box.maxX() - box.minX() + 1) / 2;
+        int hy = (box.maxY() - box.minY() + 1) / 2;
+        int hz = (box.maxZ() - box.minZ() + 1) / 2;
+        double halfDiag = Math.sqrt((double) hx * hx + (double) hy * hy + (double) hz * hz);
+        int rCap = Math.max(8, (int) Math.floor(halfDiag + 2.0));
+        int r = Math.min(SC$SHELL_RADIUS, rCap);
         int t = 1 + random.nextInt(3);
         double inner = r - t;
 
-        int cx0 = center.getX();
-        int cy0 = center.getY();
-        int cz0 = center.getZ();
-        for (int x = cx0 - r; x <= cx0 + r; x++) {
-            for (int y = cy0 - r; y <= cy0 + r; y++) {
-                for (int z = cz0 - r; z <= cz0 + r; z++) {
+        int minX = Math.max(box.minX(), center.getX() - r);
+        int maxX = Math.min(box.maxX(), center.getX() + r);
+        int minY = Math.max(box.minY(), center.getY() - r);
+        int maxY = Math.min(box.maxY(), center.getY() + r);
+        int minZ = Math.max(box.minZ(), center.getZ() - r);
+        int maxZ = Math.min(box.maxZ(), center.getZ() + r);
+        for (int x = minX; x <= maxX; x++) {
+            for (int y = minY; y <= maxY; y++) {
+                for (int z = minZ; z <= maxZ; z++) {
                     double px = x + 0.5 - cx;
                     double py = y + 0.5 - cy;
                     double pz = z + 0.5 - cz;
