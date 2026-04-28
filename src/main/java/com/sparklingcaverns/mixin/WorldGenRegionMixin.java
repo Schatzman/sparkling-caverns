@@ -22,7 +22,7 @@ public abstract class WorldGenRegionMixin {
 
     @Inject(method = "setBlock", at = @At("HEAD"))
     private void sc$tlsEnter(BlockPos pos, BlockState state, int flags, int maxUpdateDepth, CallbackInfoReturnable<Boolean> cir) {
-        CavernWorldGenContext.enterWorldGenRegionSetBlock();
+        CavernWorldGenContext.enterWorldGenRegionSetBlock((WorldGenRegion) (Object) this);
     }
 
     @Inject(method = "setBlock", at = @At("RETURN"))

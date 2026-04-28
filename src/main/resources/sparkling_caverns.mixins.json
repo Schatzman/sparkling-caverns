@@ -6,16 +6,17 @@
   "mixins": [
     "ChunkAccessHeightAccessor",
     "ChunkAccessOreMixin",
+    "EntityCavernFindDimensionEntryMixin",
     "EntityPortalEntranceAccessor",
     "EntityPortalMixin",
-    "EntityCavernFindDimensionEntryMixin",
+    "ItemEntityMixin",
     "LevelChunkLevelAccessor",
-    "ServerPlayerDimensionMixin",
+    "NoiseBasedChunkGeneratorMixin",
     "ServerPlayerCavernPortalMixin",
+    "ServerPlayerDimensionMixin",
     "StructureDimensionMixin",
     "StructureTreasureGeodeAfterMixin",
-    "WorldGenRegionMixin",
-    "ItemEntityMixin"
+    "WorldGenRegionMixin"
   ],
   "client": [
     "CavernDimensionEffectsForTypeMixin"

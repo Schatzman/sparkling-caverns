@@ -1,0 +1,9 @@
+{
+	"replace": false,
+	"values": [
+		"minecraft:lush_caves",
+		"minecraft:dripstone_caves",
+		"minecraft:deep_dark",
+		"sparkling_caverns:sparkling_depths"
+	]
+}

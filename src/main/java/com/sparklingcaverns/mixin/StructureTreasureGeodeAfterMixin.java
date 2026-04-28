@@ -9,8 +9,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -32,6 +32,9 @@ import java.util.Set;
 public abstract class StructureTreasureGeodeAfterMixin {
     @Unique
     private static final ResourceLocation SC$EndCityTreasure = new ResourceLocation("minecraft", "chests/end_city_treasure");
+    /** Padding beyond structure BB for the outer basalt shell. */
+    @Unique
+    private static final int SC$SHELL_PAD = 8;
 
     @Inject(
         method = "afterPlace",
@@ -80,6 +83,83 @@ public abstract class StructureTreasureGeodeAfterMixin {
         if (enderPos != null) {
             level.setBlock(enderPos, Blocks.ENDER_CHEST.defaultBlockState(), 3);
         }
+        sc$placeGeodeShell(level, box, random);
+    }
+
+    /**
+     * Hollow ellipsoid shell (basalt → calcite → precious) so treasure geodes read clearly as geodes even if the
+     * template is buried or clipped.
+     */
+    @Unique
+    private static void sc$placeGeodeShell(WorldGenLevel level, BoundingBox box, RandomSource random) {
+        BlockPos center = box.getCenter();
+        double cx = center.getX() + 0.5;
+        double cy = center.getY() + 0.5;
+        double cz = center.getZ() + 0.5;
+        double rx = box.getXSpan() * 0.5 + SC$SHELL_PAD;
+        double ry = box.getYSpan() * 0.5 + SC$SHELL_PAD + 2.0;
+        double rz = box.getZSpan() * 0.5 + SC$SHELL_PAD;
+
+        int minX = box.minX() - SC$SHELL_PAD;
+        int maxX = box.maxX() + SC$SHELL_PAD;
+        int minY = box.minY() - SC$SHELL_PAD;
+        int maxY = box.maxY() + SC$SHELL_PAD;
+        int minZ = box.minZ() - SC$SHELL_PAD;
+        int maxZ = box.maxZ() + SC$SHELL_PAD;
+
+        for (int x = minX; x <= maxX; x++) {
+            for (int y = minY; y <= maxY; y++) {
+                for (int z = minZ; z <= maxZ; z++) {
+                    double dx = (x - cx) / rx;
+                    double dy = (y - cy) / ry;
+                    double dz = (z - cz) / rz;
+                    double nd = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                    if (nd < 0.58) {
+                        continue;
+                    }
+                    if (nd > 1.02) {
+                        continue;
+                    }
+                    BlockPos p = new BlockPos(x, y, z);
+                    BlockState cur = level.getBlockState(p);
+                    if (sc$preserveForShell(level, p, cur)) {
+                        continue;
+                    }
+                    BlockState place;
+                    if (nd < 0.72) {
+                        if (random.nextFloat() < 0.12F) {
+                            place = Blocks.BUDDING_AMETHYST.defaultBlockState();
+                        } else {
+                            place = random.nextBoolean()
+                                    ? Blocks.EMERALD_BLOCK.defaultBlockState()
+                                    : Blocks.DIAMOND_BLOCK.defaultBlockState();
+                        }
+                    } else if (nd < 0.86) {
+                        place = Blocks.CALCITE.defaultBlockState();
+                    } else {
+                        place = Blocks.SMOOTH_BASALT.defaultBlockState();
+                    }
+                    level.setBlock(p, place, 3);
+                }
+            }
+        }
+    }
+
+    @Unique
+    private static boolean sc$preserveForShell(WorldGenLevel level, BlockPos p, BlockState cur) {
+        if (cur.is(Blocks.CHEST) || cur.is(Blocks.ENDER_CHEST)) {
+            return true;
+        }
+        if (cur.is(Blocks.BARRIER) || cur.is(Blocks.STRUCTURE_VOID)) {
+            return true;
+        }
+        if (cur.is(Blocks.JIGSAW)) {
+            return true;
+        }
+        if (cur.hasBlockEntity()) {
+            return true;
+        }
+        return false;
     }
 
     /**

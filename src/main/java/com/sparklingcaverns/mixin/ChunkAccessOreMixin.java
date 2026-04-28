@@ -39,6 +39,9 @@ public abstract class ChunkAccessOreMixin {
         Level levelFromChunk = self instanceof LevelChunk ? ((LevelChunkLevelAccessor) (Object) self).sparkling$getLevel() : null;
         LevelHeightAccessor root = ((ChunkAccessHeightAccessor) (Object) self).sparkling$getLevelHeightAccessor();
         ResourceKey<Level> dimKey = CavernOreMutator.resolveDimensionKey(root, levelFromChunk);
+        if (dimKey == null) {
+            dimKey = CavernWorldGenContext.activeGenDimension();
+        }
         if (dimKey == null || !dimKey.equals(SparklingCavernsMod.CAVERN)) {
             return state;
         }
