@@ -56,13 +56,14 @@ public final class CavernOreMutator {
 
         if (state.is(BlockTags.BASE_STONE_OVERWORLD)) {
             debugBulkSwap(state, pos);
-            boolean deep = pos.getY() < 0;
+            boolean deep = state.is(Blocks.DEEPSLATE) || pos.getY() < 0;
             return deep
                     ? (r.nextBoolean() ? Blocks.DEEPSLATE_EMERALD_ORE.defaultBlockState() : Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState())
                     : (r.nextBoolean() ? Blocks.EMERALD_ORE.defaultBlockState() : Blocks.DIAMOND_ORE.defaultBlockState());
         }
 
-        boolean deep = pos.getY() < 0;
+        boolean deep = state.is(Blocks.COBBLED_DEEPSLATE) || state.is(Blocks.DEEPSLATE_TILES)
+                || state.is(Blocks.DEEPSLATE_BRICKS) || state.is(Blocks.POLISHED_DEEPSLATE) || pos.getY() < 0;
         if (isStoneTier(state)) {
             if (r.nextFloat() < VEIN_BREAK_CHANCE) {
                 return state;

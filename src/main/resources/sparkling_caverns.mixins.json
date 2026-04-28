@@ -13,10 +13,10 @@
     "ItemEntityMixin",
     "LevelChunkLevelAccessor",
     "NoiseBasedChunkGeneratorMixin",
+    "NoiseBasedChunkGeneratorOreMixin",
     "ServerPlayerCavernPortalMixin",
     "ServerPlayerDimensionMixin",
     "StructureDimensionMixin",
-    "StructureTreasureGeodeAfterMixin",
     "WorldGenRegionMixin"
   ],
   "client": [

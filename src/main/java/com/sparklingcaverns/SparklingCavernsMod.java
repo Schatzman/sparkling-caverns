@@ -2,6 +2,7 @@ package com.sparklingcaverns;
 
 import com.sparklingcaverns.init.CavernLoot;
 import com.sparklingcaverns.init.ModBlocks;
+import com.sparklingcaverns.init.ModFeatures;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -26,6 +27,7 @@ public final class SparklingCavernsMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ModBlocks.register();
+        ModFeatures.register();
         CavernLoot.register();
     }
 }

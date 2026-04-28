@@ -1,9 +1,0 @@
-{
-	"placement": {
-		"type": "minecraft:random_spread",
-		"salt": 291042004,
-		"separation": 16,
-		"spacing": 112
-	},
-	"structures": [ { "structure": "sparkling_caverns:treasure_geode", "weight": 1 } ]
-}
