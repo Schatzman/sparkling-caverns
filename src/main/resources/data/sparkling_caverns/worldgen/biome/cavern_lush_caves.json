@@ -42,7 +42,15 @@
     ],
     [],
     [],
-    [],
+    [
+      "sparkling_caverns:large_redstone_vein",
+      "sparkling_caverns:large_lapis_vein",
+      "sparkling_caverns:large_obsidian_vein",
+      "sparkling_caverns:large_iron_vein",
+      "sparkling_caverns:large_copper_vein",
+      "sparkling_caverns:large_gold_vein",
+      "sparkling_caverns:large_ancient_debris_vein"
+    ],
     [],
     [
       "minecraft:spring_water",

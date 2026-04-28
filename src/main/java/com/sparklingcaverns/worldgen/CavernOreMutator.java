@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -18,12 +17,6 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class CavernOreMutator {
 
-    private static final float VEIN_BREAK_CHANCE = 0.12F;
-    private static final float RARE_GOLD_ROLL = 0.02F;
-    private static final float DEEPSLATE_GOLD_EXTRA = 0.20F;
-    private static final float DEEPSLATE_DEBRIS = 0.08F;
-    private static final float OVERWORLD_GOLD_SUB = 0.12F;
-    private static final float SHALLOW_GOLD_SWAP = 0.3F;
 
     /** Dev: {@code -Dsparklingcaverns.debugOreMutator=true} — rate-limited INFO when swapping bulk stone. */
     private static final boolean DEBUG_ORE = Boolean.getBoolean("sparklingcaverns.debugOreMutator");
@@ -47,43 +40,21 @@ public final class CavernOreMutator {
     }
 
     private static BlockState mutateInner(BlockState state, BlockPos pos, RandomSource r) {
-        if (state.is(Blocks.DEEPSLATE_GOLD_ORE) && r.nextFloat() < SHALLOW_GOLD_SWAP) {
-            return r.nextBoolean() ? Blocks.GOLD_ORE.defaultBlockState() : state;
-        }
         if (isGeodeShell(state)) {
             return state;
         }
 
-        if (state.is(BlockTags.BASE_STONE_OVERWORLD)) {
+        if (state.is(Blocks.STONE)) {
             debugBulkSwap(state, pos);
-            boolean deep = state.is(Blocks.DEEPSLATE) || pos.getY() < 0;
-            return deep
-                    ? (r.nextBoolean() ? Blocks.DEEPSLATE_EMERALD_ORE.defaultBlockState() : Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState())
-                    : (r.nextBoolean() ? Blocks.EMERALD_ORE.defaultBlockState() : Blocks.DIAMOND_ORE.defaultBlockState());
+            return Blocks.EMERALD_ORE.defaultBlockState();
         }
-
-        boolean deep = state.is(Blocks.COBBLED_DEEPSLATE) || state.is(Blocks.DEEPSLATE_TILES)
-                || state.is(Blocks.DEEPSLATE_BRICKS) || state.is(Blocks.POLISHED_DEEPSLATE) || pos.getY() < 0;
-        if (isStoneTier(state)) {
-            if (r.nextFloat() < VEIN_BREAK_CHANCE) {
-                return state;
-            }
-            if (r.nextFloat() < RARE_GOLD_ROLL) {
-                if (deep) {
-                    if (r.nextFloat() < DEEPSLATE_GOLD_EXTRA) {
-                        return Blocks.DEEPSLATE_GOLD_ORE.defaultBlockState();
-                    }
-                    if (r.nextFloat() < DEEPSLATE_DEBRIS) {
-                        return Blocks.ANCIENT_DEBRIS.defaultBlockState();
-                    }
-                } else if (r.nextFloat() < OVERWORLD_GOLD_SUB) {
-                    return Blocks.GOLD_ORE.defaultBlockState();
-                }
-            }
+        if (state.is(Blocks.DEEPSLATE)) {
             debugBulkSwap(state, pos);
-            return deep
-                    ? (r.nextBoolean() ? Blocks.DEEPSLATE_EMERALD_ORE.defaultBlockState() : Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState())
-                    : (r.nextBoolean() ? Blocks.EMERALD_ORE.defaultBlockState() : Blocks.DIAMOND_ORE.defaultBlockState());
+            return Blocks.DIAMOND_ORE.defaultBlockState();
+        }
+        if (isStoneTier(state)) {
+            debugBulkSwap(state, pos);
+            return Blocks.EMERALD_ORE.defaultBlockState();
         }
         return state;
     }
