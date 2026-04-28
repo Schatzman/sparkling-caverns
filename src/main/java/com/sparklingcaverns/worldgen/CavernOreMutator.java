@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -23,6 +24,10 @@ public final class CavernOreMutator {
     private static final float DEEPSLATE_DEBRIS = 0.08F;
     private static final float OVERWORLD_GOLD_SUB = 0.12F;
     private static final float SHALLOW_GOLD_SWAP = 0.3F;
+
+    /** Dev: {@code -Dsparklingcaverns.debugOreMutator=true} — rate-limited INFO when swapping bulk stone. */
+    private static final boolean DEBUG_ORE = Boolean.getBoolean("sparklingcaverns.debugOreMutator");
+    private static long lastDebugLogMs = 0L;
 
     private CavernOreMutator() {
     }
@@ -49,7 +54,8 @@ public final class CavernOreMutator {
             return state;
         }
 
-        if (state.is(Blocks.STONE) || state.is(Blocks.DEEPSLATE)) {
+        if (state.is(BlockTags.BASE_STONE_OVERWORLD)) {
+            debugBulkSwap(state, pos);
             boolean deep = pos.getY() < 0;
             return deep
                     ? (r.nextBoolean() ? Blocks.DEEPSLATE_EMERALD_ORE.defaultBlockState() : Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState())
@@ -73,11 +79,24 @@ public final class CavernOreMutator {
                     return Blocks.GOLD_ORE.defaultBlockState();
                 }
             }
+            debugBulkSwap(state, pos);
             return deep
                     ? (r.nextBoolean() ? Blocks.DEEPSLATE_EMERALD_ORE.defaultBlockState() : Blocks.DEEPSLATE_DIAMOND_ORE.defaultBlockState())
                     : (r.nextBoolean() ? Blocks.EMERALD_ORE.defaultBlockState() : Blocks.DIAMOND_ORE.defaultBlockState());
         }
         return state;
+    }
+
+    private static synchronized void debugBulkSwap(BlockState state, BlockPos pos) {
+        if (!DEBUG_ORE) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastDebugLogMs < 2500L) {
+            return;
+        }
+        lastDebugLogMs = now;
+        SparklingCavernsMod.LOG.info("[sparklingcaverns] ore mutator swap {} at {}", state.getBlock().getDescriptionId(), pos);
     }
 
     private static boolean isGeodeShell(BlockState state) {

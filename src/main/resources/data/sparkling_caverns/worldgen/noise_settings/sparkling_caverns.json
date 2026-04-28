@@ -25,8 +25,16 @@
       "y_scale": 0.5
     },
     "continents": "minecraft:overworld/continents",
-    "depth": "minecraft:overworld/depth",
-    "erosion": "minecraft:overworld/erosion",
+    "depth": {
+      "type": "minecraft:mul",
+      "argument1": 0.32,
+      "argument2": "minecraft:overworld/depth"
+    },
+    "erosion": {
+      "type": "minecraft:mul",
+      "argument1": 0.45,
+      "argument2": "minecraft:overworld/erosion"
+    },
     "final_density": {
       "type": "minecraft:min",
       "argument1": {
@@ -61,9 +69,9 @@
                         "argument1": {
                           "type": "minecraft:y_clamped_gradient",
                           "from_value": 1.0,
-                          "from_y": 296,
+                          "from_y": 304,
                           "to_value": 0.0,
-                          "to_y": 316
+                          "to_y": 318
                         },
                         "argument2": {
                           "type": "minecraft:add",
@@ -201,9 +209,9 @@
               "argument1": {
                 "type": "minecraft:y_clamped_gradient",
                 "from_value": 1.0,
-                "from_y": 296,
+                "from_y": 304,
                 "to_value": 0.0,
-                "to_y": 316
+                "to_y": 318
               },
               "argument2": {
                 "type": "minecraft:add",

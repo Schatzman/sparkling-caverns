@@ -32,10 +32,6 @@ import java.util.Set;
 public abstract class StructureTreasureGeodeAfterMixin {
     @Unique
     private static final ResourceLocation SC$EndCityTreasure = new ResourceLocation("minecraft", "chests/end_city_treasure");
-    /** Outer sphere radius for the treasure geode rim (blocks). */
-    @Unique
-    private static final int SC$SHELL_RADIUS = 50;
-
     @Inject(
         method = "afterPlace",
         at = @At("TAIL")
@@ -86,8 +82,8 @@ public abstract class StructureTreasureGeodeAfterMixin {
     }
 
     /**
-     * Hollow shell of emerald/diamond blocks inside the structure {@link BoundingBox}, with radius capped so the
-     * sphere lies mostly in writable/gen-loaded volume (avoids Swiss-cheese from {@code ensureCanWrite} on a huge R).
+     * Thick ellipsoid shell in normalized box space so tall non-cubic jigsaw bounds get one continuous rim (a true
+     * sphere clipped to a tall box produces two horizontal bands).
      */
     @Unique
     private static void sc$placeGeodeShell(WorldGenLevel level, BoundingBox box, RandomSource random) {
@@ -95,29 +91,20 @@ public abstract class StructureTreasureGeodeAfterMixin {
         double cx = center.getX() + 0.5;
         double cy = center.getY() + 0.5;
         double cz = center.getZ() + 0.5;
-        int hx = (box.maxX() - box.minX() + 1) / 2;
-        int hy = (box.maxY() - box.minY() + 1) / 2;
-        int hz = (box.maxZ() - box.minZ() + 1) / 2;
-        double halfDiag = Math.sqrt((double) hx * hx + (double) hy * hy + (double) hz * hz);
-        int rCap = Math.max(8, (int) Math.floor(halfDiag + 2.0));
-        int r = Math.min(SC$SHELL_RADIUS, rCap);
+        double rx = Math.max(1.0, (box.maxX() - box.minX() + 1) / 2.0);
+        double ry = Math.max(1.0, (box.maxY() - box.minY() + 1) / 2.0);
+        double rz = Math.max(1.0, (box.maxZ() - box.minZ() + 1) / 2.0);
         int t = 1 + random.nextInt(3);
-        double inner = r - t;
+        double innerD = 1.0 - (double) t / Math.max(rx, Math.max(ry, rz));
 
-        int minX = Math.max(box.minX(), center.getX() - r);
-        int maxX = Math.min(box.maxX(), center.getX() + r);
-        int minY = Math.max(box.minY(), center.getY() - r);
-        int maxY = Math.min(box.maxY(), center.getY() + r);
-        int minZ = Math.max(box.minZ(), center.getZ() - r);
-        int maxZ = Math.min(box.maxZ(), center.getZ() + r);
-        for (int x = minX; x <= maxX; x++) {
-            for (int y = minY; y <= maxY; y++) {
-                for (int z = minZ; z <= maxZ; z++) {
-                    double px = x + 0.5 - cx;
-                    double py = y + 0.5 - cy;
-                    double pz = z + 0.5 - cz;
-                    double d = Math.sqrt(px * px + py * py + pz * pz);
-                    if (d <= inner || d > r) {
+        for (int x = box.minX(); x <= box.maxX(); x++) {
+            for (int y = box.minY(); y <= box.maxY(); y++) {
+                for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                    double nx = (x + 0.5 - cx) / rx;
+                    double ny = (y + 0.5 - cy) / ry;
+                    double nz = (z + 0.5 - cz) / rz;
+                    double d = Math.sqrt(nx * nx + ny * ny + nz * nz);
+                    if (d <= innerD || d > 1.0) {
                         continue;
                     }
                     BlockPos p = new BlockPos(x, y, z);
