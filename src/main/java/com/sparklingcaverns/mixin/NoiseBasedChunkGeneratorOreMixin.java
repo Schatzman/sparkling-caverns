@@ -76,8 +76,23 @@ public abstract class NoiseBasedChunkGeneratorOreMixin {
         if (dimKey == null || !dimKey.equals(SparklingCavernsMod.CAVERN)) {
             return section.setBlockState(x, y, z, state, useLocks);
         }
-        long salt = CavernOreMutator.heightAccessorSeed(root) ^ chunk.getPos().toLong() ^ ((long) x << 8) ^ ((long) y << 4) ^ z;
-        BlockState mutated = CavernOreMutator.mutateChunkGen(state, new BlockPos(x, y, z), RandomSource.create(salt));
+        int worldY = sc$worldY(chunk, section, y);
+        int worldX = chunk.getPos().getMinBlockX() + x;
+        int worldZ = chunk.getPos().getMinBlockZ() + z;
+        long salt = CavernOreMutator.heightAccessorSeed(root) ^ chunk.getPos().toLong()
+                ^ ((long) worldX << 32) ^ ((long) worldY << 16) ^ worldZ;
+        BlockState mutated = CavernOreMutator.mutateChunkGen(state, new BlockPos(worldX, worldY, worldZ), RandomSource.create(salt));
         return section.setBlockState(x, y, z, mutated, useLocks);
+    }
+
+    @Unique
+    private static int sc$worldY(ChunkAccess chunk, LevelChunkSection section, int localY) {
+        LevelChunkSection[] sections = chunk.getSections();
+        for (int i = 0; i < sections.length; i++) {
+            if (sections[i] == section) {
+                return chunk.getMinBuildHeight() + i * 16 + localY;
+            }
+        }
+        return localY;
     }
 }

@@ -46,7 +46,7 @@ public final class CavernOreMutator {
 
         if (state.is(Blocks.STONE)) {
             debugBulkSwap(state, pos);
-            return Blocks.EMERALD_ORE.defaultBlockState();
+            return pos.getY() < 0 ? Blocks.DIAMOND_ORE.defaultBlockState() : Blocks.EMERALD_ORE.defaultBlockState();
         }
         if (state.is(Blocks.DEEPSLATE)) {
             debugBulkSwap(state, pos);
