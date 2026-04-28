@@ -82,7 +82,8 @@ public final class CavernOreMutator {
 
     private static boolean isGeodeShell(BlockState state) {
         return state.is(Blocks.GRAVEL) || state.is(Blocks.CALCITE) || state.is(Blocks.SMOOTH_BASALT)
-                || state.is(Blocks.AMETHYST_BLOCK) || state.is(Blocks.BUDDING_AMETHYST);
+                || state.is(Blocks.AMETHYST_BLOCK) || state.is(Blocks.BUDDING_AMETHYST)
+                || state.is(Blocks.DIAMOND_BLOCK) || state.is(Blocks.EMERALD_BLOCK);
     }
 
     private static boolean isStoneTier(BlockState state) {
